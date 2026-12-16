@@ -1,0 +1,55 @@
+
+clearvars
+
+openinout; 
+Ts=0.01; 
+lengthExp=20; 
+N0=lengthExp/Ts; 
+Data=zeros(N0,2); 
+DataCommands=ones(N0,1); 
+cond=1; 
+i=1; 
+tic 
+time=0:Ts:(N0-1)*Ts;
+V_measures = [7.5, 7.0, 6.7, 6.4, 6.0, 4.9, 3.9, 3.3, 2.9, 2.4];
+D_centimeters = [18, 22, 25, 40, 46, 55, 61, 67, 74, 100];
+
+reference = 6.5;
+
+while cond==1
+    if Ts*i<10
+        input=6;
+    else 
+        input =8;
+    end
+    anaout(input,0);
+
+    [in1,in2,in3,in4,in5,in6,in7,in8]= anain;
+
+    ball_position = interp1(V_measures, D_centimeters, in1, 'Linear', 'extrap');
+
+    error = reference - ball_position;
+    Kp = 0.5;
+    out1 = Kp * error;
+    Data(i,1)=in1; 
+    Data(i,2)=in2;
+    DataCommands(i,1) =input ;
+    t=toc; 
+    if t>i*Ts
+        disp('Sampling time too small');
+    else
+        while toc<=i*Ts 
+        end
+    end
+    if i==N0 
+        cond=0;
+    end
+    i=i+1;
+end
+
+closeinout 
+
+figure 
+xlabel = ('Time [s]');
+ylabel = ('Motor Command [V]');
+plot(time,Data(:,1),time,Data(:,2),time,DataCommands(:));
